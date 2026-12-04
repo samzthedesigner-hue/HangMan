@@ -49,7 +49,7 @@ public class Mp implements Conn.Listener {
     started = false; over = false; h.removeCallbacks(tt);
     for (int i = conns.size() - 1; i > 0; i--) {
       Conn c = conns.get(i);
-      if (c == null || !c.alive) { conns.remove(i); names.remove(i); }
+      if (c == null || c.closed) { conns.remove(i); names.remove(i); }
     }
     sendLobby(); ev.lobby();
   }
