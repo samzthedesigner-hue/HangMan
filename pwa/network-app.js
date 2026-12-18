@@ -2,7 +2,8 @@ import {Game,MAX_WRONG} from "./core.js";
 import {CATEGORY_NAMES} from "./words.js";
 import {createHostPeer,acceptHostAnswer,createGuestPeer,send,closePeer} from "./network.js";
 const root=document.getElementById("network-screen"),toastEl=document.getElementById("toast");
-let net=null,timer=null,toastTimer=null;\nif("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+let net=null,timer=null,toastTimer=null;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){toastEl.textContent=s;toastEl.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2500);}
 function button(label,action,cls){return '<button class="btn '+(cls||'')+'" data-action="'+action+'">'+label+'</button>';}
