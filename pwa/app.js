@@ -1,4 +1,4 @@
-import {Game,Store,DIFFICULTIES,LIVES,FREE_HINTS,MULTIPLIERS,describeDifficulty,MAX_WRONG,HINT_COST,REVIVE_COST,MISSION_NAMES,MISSION_GOALS,MISSION_REWARDS,ACHIEVEMENT_NAMES} from "./core.js";
+import {Game,Store,DIFFICULTIES,LIVES,FREE_HINTS,MULTIPLIERS,describeDifficulty,MAX_WRONG,HINT_COST,REVIVE_COST,MISSION_NAMES,MISSION_GOALS,MISSION_REWARDS,ACHIEVEMENT_NAMES,multiplayerWinner} from "./core.js";
 import {CATEGORY_NAMES,WORD_GROUPS} from "./words.js";
 
 const $=s=>document.querySelector(s), screen=$("#screen"), store=new Store();
@@ -132,7 +132,7 @@ function renderMp(){
 function mpGuess(ch){
  if(!mp||mp.finished)return;const g=mp.game;g.wrong=mp.wrong[mp.cur];const r=g.guess(ch);if(!r)return;mp.wrong[mp.cur]=g.wrong;
  if(g.won){mpEnd(mp.cur,"solved the word!");return;}if(r===1){renderMp();return;}
- if(mp.wrong[mp.cur]>=MAX_WRONG){mp.alive[mp.cur]=false;const survivors=mp.alive.filter(Boolean).length;if(survivors<=1){mpEnd(mp.alive.findIndex(Boolean),survivors===1?"is the last one standing!":"ran out of lives. Nobody survived.");return;}}
+ if(mp.wrong[mp.cur]>=MAX_WRONG){mp.alive[mp.cur]=false;const winner=multiplayerWinner(mp.alive);if(winner!==null){mpEnd(winner,winner>=0?"is the last one standing!":"ran out of lives. Nobody survived.");return;}}
  let next=mp.cur;do{next=(next+1)%mp.names.length;}while(!mp.alive[next]);mp.cur=next;g.guessed=g.guessed;g.wrong=mp.wrong[next];renderMp();toast(mp.names[next]+"'s turn");
 }
 function mpEnd(w,why){
