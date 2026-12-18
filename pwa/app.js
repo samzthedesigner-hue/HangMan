@@ -32,10 +32,10 @@ function renderGame(){
  mode="solo";
  const lives=Array.from({length:game.maxWrong},(_,i)=>i<game.maxWrong-game.wrong?"♥":"♡").join(" ");
  const info=`Score ${game.score}　·　Words ${game.solved}　·　${DIFFICULTIES[game.diff]}`;
- const tiles=[...game.word].map(ch=>ch===" "?'<span class="tile space"></span>':`<span class="tile ${game.guessed.includes(ch)?"shown":""}">${game.guessed.includes(ch)?esc(ch):""}</span>`).join("");
+ const tiles=[...game.word].map(ch=>ch===" "?'<span class="tile space"></span>':`<span class="tile ${(game.guessed.includes(ch)||game.lost)?"shown":""}">${(game.guessed.includes(ch)||game.lost)?esc(ch):""}</span>`).join("");
  const rows=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"];
  screen.innerHTML=`<div class="game-top"><button class="back" data-action="leave">‹</button><div class="category">${esc(game.category)}</div><div class="coins">🪙 ${store.coins}</div></div>
- <div class="game-info">${info}</div><div class="lives">${lives}</div><div class="gallows-wrap">${gallows(game.stage,false,game.lost)}</div>
+ <div class="game-info">${info}</div><div class="lives">${lives}</div><div class="gallows-wrap">${gallows(game.stage,game.won,game.lost)}</div>
  <div class="word-tiles">${tiles}</div><button class="btn hint" data-action="hint" ${game.won||game.lost?"disabled":""}>💡 Hint　(${game.freeLeft>0?game.freeLeft+" free":HINT_COST+" 🪙"})</button>
  <div class="keyboard">${rows.map(row=>`<div class="key-row">${[...row].map(ch=>{const used=game.guessed.includes(ch),good=used&&game.word.includes(ch);return `<button class="key ${used?(good?"good":"bad"):""}" data-key="${ch}" ${used||busy||game.won||game.lost?"disabled":""}>${ch}</button>`;}).join("")}</div>`).join("")}</div>`;
 }
@@ -151,7 +151,7 @@ screen.addEventListener("click",e=>{
  const key=e.target.closest("[data-key]");if(key){onGuess(key.dataset.key);return;}
  const mk=e.target.closest("[data-mpkey]");if(mk){mpGuess(mk.dataset.mpkey);return;}
  const b=e.target.closest("[data-action]");if(b){const a=b.dataset.action;switch(a){
- case"menu":renderMenu();break;case"new":newGame();break;case"continue":game=Game.restore(store.session);if(game){if(game.won)game.next();busy=false;renderGame();if(game.lost)finishLose();}break;
+ case"menu":renderMenu();break;case"new":newGame();break;case"continue":game=Game.restore(store.session);if(game){if(game.won){game.next();saveGame();}busy=false;renderGame();if(game.lost)finishLose();}break;
  case"leave":leaveGame();break;case"hint":onHint();break;case"multiplayer":renderMultiplayer();break;case"passplay":renderPassSetup();break;case"mpcat":startPassPlay(b.textContent);break;
  case"network":renderNetwork();break;case"bluetooth":dialog("Bluetooth unavailable","iOS Safari does not expose the Bluetooth Classic socket connection used by the Android app. Use Pass and Play on this device.",[{label:"OK",run:()=>{}}]);break;
  case"stats":renderStats();break;case"achievements":renderAchievements();break;case"guide":renderGuide();break;case"settings":renderSettings();break;case"save-name":{const n=$("#player-name").value.trim();if(n){store.set("name",n.slice(0,16));toast("Saved");}break;}
