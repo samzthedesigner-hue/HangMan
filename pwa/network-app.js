@@ -38,8 +38,8 @@ async function makeAnswer(){
  const name=nameValue();
  net={role:"client",name,peer:null,channel:null,myIndex:-1,names:[],state:null,result:null,over:false,recorded:false};
  try{
-  let peer;peer=await createGuestPeer(offer,m=>clientMessage(m),()=>clientClosed(),ch=>send(ch,{t:"hello",name}));
-  net.peer=peer;net.channel=peer.channel;net.answer=peer.code;
+  let peer;peer=await createGuestPeer(offer,m=>clientMessage(m),()=>clientClosed(),ch=>{net.channel=ch;send(ch,{t:"hello",name});});
+  net.peer=peer;net.channel=peer.channel||null;net.answer=peer.code;
   show("Your answer code",'<p class="subtle">Copy this code and send it back to the host. Keep this page open while the host accepts it.</p><textarea id="answer-display" class="copybox" readonly>'+esc(peer.code)+'</textarea>'+button("Copy answer code","copy-answer","primary")+'<div class="panel" id="connection-status">Waiting for the host to accept your answer…</div>'+button("Cancel","leave"));
  }catch(e){fallback("Could not join the local multiplayer session: "+e.message);}
 }
