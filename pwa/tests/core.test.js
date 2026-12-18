@@ -1,4 +1,4 @@
-import {Game,Store} from "../core.js";import {WORD_GROUPS,CATEGORY_NAMES} from "../words.js";
+import test from "node:test";import assert from "node:assert/strict";import {Game,Store} from "../core.js";import {WORD_GROUPS,CATEGORY_NAMES} from "../words.js";
 test("PWA word bank mirrors Android group and word counts",()=>{assert.equal(CATEGORY_NAMES.length,18);assert.equal(WORD_GROUPS.length,40);assert.equal(WORD_GROUPS.reduce((n,g)=>n+g.tiers.reduce((a,t)=>a+t.length,0),0),1390);});
 test("guessing, win state, scoring and hints follow Android rules",()=>{const g=new Game(0);g.word="CAT";g.guessed=[];g.wrong=0;assert.equal(g.guess("C"),1);assert.equal(g.guess("X"),2);assert.equal(g.wrong,1);g.guess("A");g.guess("T");assert.equal(g.won,true);assert.equal(g.roundScore,Math.round((30+(6-1)*5-0)*1));});
 test("difficulty lives and free hints match Android",()=>{assert.deepEqual([0,1,2,3].map(d=>new Game(d).maxWrong),[6,6,5,4]);assert.deepEqual([0,1,2,3].map(d=>new Game(d).freeLeft),[3,2,1,0]);});
