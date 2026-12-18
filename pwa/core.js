@@ -23,7 +23,7 @@ export function pickWord(category=null, diff=1) {
     for(const s of [-1,1]){
       const tier=want+s*d;
       if(tier>=0 && tier<=3) candidates=group.tiers[tier].filter(w=>!recent.includes(w));
-      if(d===0) break;
+      if(candidates.length || d===0) break;
     }
   }
   if(!candidates.length)candidates=group.tiers.flat();
