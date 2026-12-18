@@ -1,9 +1,8 @@
 name: Build and Release HangMan APK
 
 on:
-  push:
-    branches:
-      - main
+  # APK releases are frozen at the latest approved build.
+  # Run manually only if a future APK release is explicitly requested.
   workflow_dispatch:
 
 permissions:
