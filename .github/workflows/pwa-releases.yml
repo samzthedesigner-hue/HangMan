@@ -1,0 +1,95 @@
+name: Package and release Hangman PWAs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pwa/**"
+      - ".github/workflows/pwa-releases.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hangman-pwa-releases
+  cancel-in-progress: false
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test PWA
+        working-directory: pwa
+        run: npm test
+
+      - name: Package Android and iPhone editions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/android-pwa dist/iphone-pwa
+          cp -R pwa/. dist/android-pwa/
+          cp -R pwa/. dist/iphone-pwa/
+          rm -f dist/android-pwa/INSTALL-IPHONE.txt dist/iphone-pwa/INSTALL-ANDROID.txt
+          cat > dist/android-pwa/INSTALL-ANDROID.txt <<'EOF'
+          HANGMAN — ANDROID PWA
+
+          This is the installable browser edition for Android phones and tablets.
+          1. Extract this ZIP and host its contents over HTTPS (GitHub Pages is suitable).
+          2. Open the hosted site in Chrome on Android.
+          3. Choose Install app, or browser menu > Install app / Add to Home screen.
+
+          A PWA is not an APK. Do not try to install this ZIP as an Android package.
+          The same hosted PWA can also be opened on iPhone; use Safari > Share > Add to Home Screen.
+          EOF
+          cat > dist/iphone-pwa/INSTALL-IPHONE.txt <<'EOF'
+          HANGMAN — IPHONE / IPAD PWA
+
+          This is the installable browser edition for iPhone and iPad.
+          1. Extract this ZIP and host its contents over HTTPS (GitHub Pages is suitable).
+          2. Open the hosted site in Safari on iPhone/iPad.
+          3. Choose Share > Add to Home Screen.
+
+          A PWA is not an IPA and this ZIP is not directly installable.
+          The same hosted PWA can also be opened on Android; use Chrome > Install app.
+          EOF
+          (cd dist/android-pwa && zip -qr ../Hangman-Android-PWA-1.0.0.zip .)
+          (cd dist/iphone-pwa && zip -qr ../Hangman-iPhone-PWA-1.0.0.zip .)
+
+      - name: Publish Android PWA release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-pwa-v1.0.0
+          name: Hangman Android PWA v1.0.0
+          body: |
+            Android browser edition of Hangman.
+
+            Download the ZIP asset and extract it. Host the contents over HTTPS, then open the hosted page in Chrome on Android and choose Install app / Add to Home screen.
+
+            This is a PWA distribution package, not an APK. The Android APK release is unchanged.
+          files: dist/Hangman-Android-PWA-1.0.0.zip
+          make_latest: false
+          fail_on_unmatched_files: true
+
+      - name: Publish iPhone PWA release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: iphone-pwa-v1.0.0
+          name: Hangman iPhone PWA v1.0.0
+          body: |
+            iPhone and iPad browser edition of Hangman.
+
+            Download the ZIP asset and extract it. Host the contents over HTTPS, then open the hosted page in Safari and choose Share > Add to Home Screen.
+
+            This is a PWA distribution package, not an IPA. The Android APK release is unchanged.
+          files: dist/Hangman-iPhone-PWA-1.0.0.zip
+          make_latest: false
+          fail_on_unmatched_files: true
