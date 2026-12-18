@@ -1,6 +1,7 @@
 import { WORD_GROUPS, CATEGORY_NAMES } from "./words.js";
 
 export const MAX_WRONG = 6, HINT_COST = 20, REVIVE_COST = 40;
+export function multiplayerWinner(alive){const remaining=alive.map((v,i)=>v?i:-1).filter(i=>i>=0);return remaining.length===1?remaining[0]:remaining.length===0?-1:null;}
 export const DIFFICULTIES = ["Easy", "Medium", "Hard", "Expert"];
 export const KIND = ["everyday words", "a mix of words", "tougher words", "rare and long words"];
 export const LIVES = [6, 6, 5, 4], FREE_HINTS = [3, 2, 1, 0], MULTIPLIERS = [1, 1.5, 2, 3];
