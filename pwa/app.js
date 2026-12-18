@@ -147,7 +147,7 @@ async function installHelp(){
  const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  const installed=window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone===true;
  if(installed){dialog("Hangman is installed","You are already using the installed Hangman app.",[{label:"OK",run:()=>{}}]);return;}
- dialog(ios?"Install Hangman on iPhone":"Install Hangman on Android",ios?"Open this page in Safari, tap Share, then choose Add to Home Screen.":"Open this page in Chrome, open the browser menu, then choose Install app or Add to Home screen.",[{label:"Got it",run:()=>{}}]);
+ dialog(ios?"Add Hangman to your iPhone":"Install Hangman",ios?"You are almost there:\n\n1. Open this page in Safari (not an in-app browser).\n2. Tap the Share button (square with an upward arrow).\n3. Scroll down and tap “Add to Home Screen”.\n4. Tap “Add”.\n\nApple requires this final confirmation; websites cannot trigger it automatically.":"Tap Install to add Hangman to your Home Screen. If the install prompt is not available, open this page in Chrome, tap ⋮, then choose “Install app” or “Add to Home screen”.",[{label:"Got it",run:()=>{}}]);
 }
 function resetAll(){dialog("Reset everything?","Coins, stats, history, settings and saved game will be erased.",[{label:"Reset",run:()=>{store.reset();game=null;renderMenu();toast("Progress reset");}},{label:"Cancel",run:()=>{}}]);}
 screen.addEventListener("click",e=>{
