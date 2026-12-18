@@ -1,0 +1,19 @@
+{
+  "name": "Hangman",
+  "short_name": "Hangman",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12122a",
+  "theme_color": "#12122a",
+  "description": "The Hangman word game, ready to play offline.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
