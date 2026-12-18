@@ -1,0 +1,21 @@
+# Hangman PWA (iOS-compatible)
+A separate browser-based implementation of the existing Android Hangman game. The Android source and build workflow are not modified by this PWA.
+
+## Run locally
+Serve this directory over HTTP(S), for example:
+`python3 -m http.server 8080` from the repository root, then open `http://localhost:8080/pwa/`.
+
+## iPhone installation
+Open the hosted PWA in Safari, choose Share → Add to Home Screen. HTTPS is required for service workers and offline caching.
+
+## Included
+- Existing 18 categories, 40 category/subcategory groups and the Android word list with original difficulty tiers.
+- Solo gameplay, four difficulty levels, Continue, hint economy, scoring, coins, XP/levels, revive, sound, vibration, daily streaks, missions, achievements, stats/history and settings.
+- Pass and Play for 2–4 players.
+- Service-worker caching and device-local progress.
+
+## Compatibility notes
+The PWA does not change Android. iOS Safari does not expose the Bluetooth Classic RFCOMM socket interface used by the Android multiplayer implementation. The Android LAN protocol also expects a TCP server and DNS-SD discovery, neither of which a normal iOS PWA can provide. Network multiplayer therefore needs a browser-compatible WebRTC/signalling service and is intentionally not presented as working in this build. Solo play and Pass and Play are fully local.
+
+## Checks
+Run `npm test` from `pwa/`.
