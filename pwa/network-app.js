@@ -7,9 +7,11 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catc
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){toastEl.textContent=s;toastEl.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2500);}
 function button(label,action,cls){return '<button class="btn '+(cls||'')+'" data-action="'+action+'">'+label+'</button>';}
-function show(title,body){root.innerHTML='<div class="page-title"><a class="back" href="./" style="text-decoration:none">‹</a>'+title+'</div>'+body;}
+function show(title,body){root.innerHTML='<div class="page-title"><a class="back" href="./" style="text-decoration:none">‹</a>'+title+'</div>'+body+'<a class="btn" href="./?fallback=passplay">Switch to Pass and Play</a>';}
+function fallback(message){clearTimeout(timer);net=null;root.innerHTML='<div class="page-title"><a class="back" href="./" style="text-decoration:none">‹</a>Local multiplayer unavailable</div><div class="panel"><p>'+esc(message)+'</p><p class="subtle">You can still play together on this device. Pass and Play needs no Bluetooth, Wi-Fi, hotspot or internet connection.</p></div><a class="btn primary" href="./?fallback=passplay">Continue with Pass and Play</a><a class="btn" href="./">Back to Hangman menu</a>';}
 function nameValue(){return (document.getElementById("player-name")?.value||"Player").trim().slice(0,16)||"Player";}
 function start(){
+ if(!window.RTCPeerConnection){fallback("This browser does not provide the WebRTC connection feature required for PWA-to-PWA local multiplayer.");return;}
  show("Local Wi-Fi / Hotspot",'<p class="subtle">Connect 2–4 devices on the same Wi-Fi network or one player’s hotspot. No account, matchmaking server or internet connection is used. Exchange the connection codes between devices to pair them.</p>'+button("Host a game","host","primary")+button("Join a game","join"));
 }
 function hostSetup(){show("Host a game",'<label class="subtle">Your player name</label><input id="player-name" class="field" maxlength="16" value="Player">'+button("Create lobby","start-host","primary"));}
@@ -22,7 +24,7 @@ async function startHost(){
 async function makeInvite(){
  if(!net||net.role!=="host"||net.pending||net.names.length>=4)return;
  try{let peer;peer=await createHostPeer(m=>hostMessage(peer,m),()=>hostDisconnected(peer));net.pending=peer;net.invite=peer.code;lobby();}
- catch(e){toast("Could not create invite: "+e.message);}
+ catch(e){fallback("Could not create a local connection invite: "+e.message);}
 }
 async function acceptAnswer(){
  const code=document.getElementById("answer-code")?.value.trim();
@@ -39,7 +41,7 @@ async function makeAnswer(){
   let peer;peer=await createGuestPeer(offer,m=>clientMessage(m),()=>clientClosed(),ch=>send(ch,{t:"hello",name}));
   net.peer=peer;net.channel=peer.channel;net.answer=peer.code;
   show("Your answer code",'<p class="subtle">Copy this code and send it back to the host. Keep this page open while the host accepts it.</p><textarea id="answer-display" class="copybox" readonly>'+esc(peer.code)+'</textarea>'+button("Copy answer code","copy-answer","primary")+'<div class="panel" id="connection-status">Waiting for the host to accept your answer…</div>'+button("Cancel","leave"));
- }catch(e){toast("Could not join the lobby: "+e.message);}
+ }catch(e){fallback("Could not join the local multiplayer session: "+e.message);}
 }
 function lobby(){
  if(!net)return;const host=net.role==="host";
@@ -81,7 +83,7 @@ function clientMessage(m){
  else if(m.t==="end"){net.result=m;net.over=true;recordResult(m);renderGame();}
  else if(m.t==="full"){toast("The lobby is full or the match has started.");leave();}
 }
-function clientClosed(){if(net?.role==="client"){toast("Disconnected from the host.");net=null;start();}}
+function clientClosed(){if(net?.role==="client")fallback("The connection to the host was lost.");}
 function startMatch(category){
  if(net.names.length<2){toast("At least two players are needed.");return;}
  net.category=category;net.game=new Game(1);net.game.next(category);net.wrong=net.names.map(()=>0);net.alive=net.names.map(()=>true);
