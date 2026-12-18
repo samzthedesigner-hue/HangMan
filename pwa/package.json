@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --check app.js && node --check network-app.js && node --check network.js && node --check core.js && node --check sw.js && node --test"
   }
 }
