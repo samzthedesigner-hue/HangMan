@@ -140,9 +140,7 @@ function mpEnd(w,why){
  store.addHistory({t:"local",p:mp.names,w:winner,word:mp.game.word,cat:mp.cat,d:Date.now()});
  dialog(`🏆 ${winner} wins`,`${winner} ${why}\nThe word was ${mp.game.word}`,[{label:"Rematch",run:()=>startPassPlay(mp.cat)},{label:"Menu",run:()=>{mp=null;renderMenu();}}]);
 }
-function renderNetwork(){
- page("Wi-Fi / Hotspot",`<p class="subtle">A browser PWA cannot open the Android app's TCP listener or use its Bluetooth RFCOMM service. This browser build keeps offline Pass and Play available. Network multiplayer needs a compatible WebRTC signalling service before it can be joined here.</p><div class="panel"><strong>Local solo and Pass and Play remain available offline.</strong></div>${btn("Back to multiplayer","multiplayer")}`);
-}
+function renderNetwork(){page("Wi-Fi / Hotspot",`<p class="subtle">Local multiplayer over the same Wi-Fi network or a player hotspot. Pair devices with a direct connection code; game data stays on the local network.</p>${btn("Open local network multiplayer","open-network","primary")}${btn("Back to multiplayer","multiplayer")}`);}
 function installHelp(){
  dialog("Add Hangman to your Home Screen","In Safari, tap Share, then Add to Home Screen. Open Hangman from its Home Screen icon for the app-like display and offline launch.",[{label:"Got it",run:()=>{}}]);
 }
@@ -153,7 +151,7 @@ screen.addEventListener("click",e=>{
  const b=e.target.closest("[data-action]");if(b){const a=b.dataset.action;switch(a){
  case"menu":renderMenu();break;case"new":newGame();break;case"continue":game=Game.restore(store.session);if(game){if(game.won){game.next();saveGame();}busy=false;renderGame();if(game.lost)finishLose();}break;
  case"leave":leaveGame();break;case"hint":onHint();break;case"multiplayer":renderMultiplayer();break;case"passplay":renderPassSetup();break;case"mpcat":startPassPlay(b.textContent);break;
- case"network":renderNetwork();break;case"bluetooth":dialog("Bluetooth unavailable","iOS Safari does not expose the Bluetooth Classic socket connection used by the Android app. Use Pass and Play on this device.",[{label:"OK",run:()=>{}}]);break;
+ case"network":renderNetwork();break;case"open-network":location.href="./network.html";break;case"bluetooth":dialog("Bluetooth unavailable","iOS Safari does not expose the Bluetooth Classic socket connection used by the Android app. Use Pass and Play on this device.",[{label:"OK",run:()=>{}}]);break;
  case"stats":renderStats();break;case"achievements":renderAchievements();break;case"guide":renderGuide();break;case"settings":renderSettings();break;case"save-name":{const n=$("#player-name").value.trim();if(n){store.set("name",n.slice(0,16));toast("Saved");}break;}
  case"reset":resetAll();break;
  }return;}
