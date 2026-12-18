@@ -16,7 +16,7 @@ Open the hosted PWA in Safari, choose Share → Add to Home Screen. HTTPS is req
 - Service-worker caching and device-local progress.
 
 ## Compatibility notes
-The PWA does not change Android. iOS Safari does not expose the Bluetooth Classic RFCOMM socket interface used by the Android multiplayer implementation. Wi-Fi/hotspot play is provided as a separate browser-compatible local WebRTC data-channel connection: devices must be on the same Wi-Fi/hotspot and players exchange offer/answer codes manually. The connection uses no STUN server, signalling backend, online matchmaking or internet game server. Browser/network combinations must still be tested on actual iPhones and Android devices.
+The PWA does not change Android. iOS Safari does not expose the Bluetooth Classic RFCOMM socket interface used by the Android multiplayer implementation. Wi-Fi/hotspot play is provided as a separate browser-compatible local WebRTC data-channel connection: devices must be on the same Wi-Fi/hotspot and players exchange offer/answer codes manually. The connection uses no STUN server, signalling backend, online matchmaking or internet game server. This browser multiplayer is PWA-to-PWA only; it does not speak the Android app's existing TCP or Bluetooth protocol. Bluetooth remains unavailable in the iOS PWA. Browser/network combinations must still be tested on actual iPhones and Android devices.
 
 ## Checks
 Run `npm test` from `pwa/`.
