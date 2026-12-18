@@ -2,7 +2,7 @@ import {Game,Store,DIFFICULTIES,LIVES,FREE_HINTS,MULTIPLIERS,describeDifficulty,
 import {CATEGORY_NAMES,WORD_GROUPS} from "./words.js";
 
 const $=s=>document.querySelector(s), screen=$("#screen"), store=new Store();
-let game=null, mode="solo", busy=false, mp=null, toastTimer=null, introPlayed=false;
+let game=null, mode="solo", busy=false, mp=null, toastTimer=null, introPlayed=false, deferredInstallPrompt=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 function btn(label,action,cls=""){return `<button class="btn ${cls}" data-action="${action}">${label}</button>`;}
@@ -112,7 +112,7 @@ function renderGuide(){
  <h3 class="section-head">Settings</h3><p>Sound, vibration, difficulty, player name and Reset progress.</p><h3 class="section-head">Good to know</h3><p>Solo play, saved progress and word selection work offline. Device-only progress is not synced to Android.</p>`);
 }
 function renderMultiplayer(){
- page("Multiplayer",`<p class="subtle">Play with 2–4 players. Everyone gets the same word, the host chooses the category, and each player has 6 lives.</p>${btn("Pass and Play · One device","passplay","primary")}${btn("Wi-Fi / Hotspot · Network play","network")}${btn("Bluetooth","bluetooth")}`);
+ page("Multiplayer",`<p class="subtle">Play with 2–4 players. Everyone gets the same word, the host chooses the category, and each player has 6 lives.</p><div class="panel"><strong>Offline fallback</strong><p class="subtle">If local Wi-Fi/hotspot connection fails, or Bluetooth is unavailable in the browser, use Pass and Play on one device. It needs no connection.</p></div>${btn("Pass and Play · One device","passplay","primary")}${btn("Wi-Fi / Hotspot · Network play","network")}${btn("Bluetooth · Android APK only","bluetooth")}`);
 }
 function renderPassSetup(){
  page("Pass and Play",`<p class="subtle">One phone, passed around. Everyone gets the same word. Each player has 6 lives: solve the word to win, or be the last one standing. The host picks only the category.</p>
@@ -132,17 +132,22 @@ function renderMp(){
 function mpGuess(ch){
  if(!mp||mp.finished)return;const g=mp.game;g.wrong=mp.wrong[mp.cur];const r=g.guess(ch);if(!r)return;mp.wrong[mp.cur]=g.wrong;
  if(g.won){mpEnd(mp.cur,"solved the word!");return;}if(r===1){renderMp();return;}
- if(mp.wrong[mp.cur]>=MAX_WRONG){mp.alive[mp.cur]=false;if(mp.alive.filter(Boolean).length===1){mpEnd(mp.alive.findIndex(Boolean),"is the last one standing!");return;}}
+ if(mp.wrong[mp.cur]>=MAX_WRONG){mp.alive[mp.cur]=false;const survivors=mp.alive.filter(Boolean).length;if(survivors<=1){mpEnd(mp.alive.findIndex(Boolean),survivors===1?"is the last one standing!":"ran out of lives. Nobody survived.");return;}}
  let next=mp.cur;do{next=(next+1)%mp.names.length;}while(!mp.alive[next]);mp.cur=next;g.guessed=g.guessed;g.wrong=mp.wrong[next];renderMp();toast(mp.names[next]+"'s turn");
 }
 function mpEnd(w,why){
- mp.finished=true;const winner=mp.names[w];store.inc("mpPlayed",1);if(w===0)store.inc("mpWon",1);
+ mp.finished=true;const winner=w>=0?mp.names[w]:"Nobody";store.inc("mpPlayed",1);if(w===0)store.inc("mpWon",1);
  store.addHistory({t:"local",p:mp.names,w:winner,word:mp.game.word,cat:mp.cat,d:Date.now()});
- dialog(`🏆 ${winner} wins`,`${winner} ${why}\nThe word was ${mp.game.word}`,[{label:"Rematch",run:()=>startPassPlay(mp.cat)},{label:"Menu",run:()=>{mp=null;renderMenu();}}]);
+ dialog(winner==="Nobody"?"Match over":`🏆 ${winner} wins`,`${winner==="Nobody"?"No player survived.":`${winner} ${why}`}\nThe word was ${mp.game.word}`,[{label:"Rematch",run:()=>startPassPlay(mp.cat)},{label:"Menu",run:()=>{mp=null;renderMenu();}}]);
 }
 function renderNetwork(){page("Wi-Fi / Hotspot",`<p class="subtle">Local multiplayer over the same Wi-Fi network or a player hotspot. Pair devices with a direct connection code; game data stays on the local network.</p>${btn("Open local network multiplayer","open-network","primary")}${btn("Back to multiplayer","multiplayer")}`);}
-function installHelp(){
- dialog("Add Hangman to your Home Screen","In Safari, tap Share, then Add to Home Screen. Open Hangman from its Home Screen icon for the app-like display and offline launch.",[{label:"Got it",run:()=>{}}]);
+async function installHelp(){
+ if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;return;}
+ const ua=navigator.userAgent||"";
+ const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const installed=window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone===true;
+ if(installed){dialog("Hangman is installed","You are already using the installed Hangman app.",[{label:"OK",run:()=>{}}]);return;}
+ dialog(ios?"Install Hangman on iPhone":"Install Hangman on Android",ios?"Open this page in Safari, tap Share, then choose Add to Home Screen.":"Open this page in Chrome, open the browser menu, then choose Install app or Add to Home screen.",[{label:"Got it",run:()=>{}}]);
 }
 function resetAll(){dialog("Reset everything?","Coins, stats, history, settings and saved game will be erased.",[{label:"Reset",run:()=>{store.reset();game=null;renderMenu();toast("Progress reset");}},{label:"Cancel",run:()=>{}}]);}
 screen.addEventListener("click",e=>{
@@ -151,7 +156,7 @@ screen.addEventListener("click",e=>{
  const b=e.target.closest("[data-action]");if(b){const a=b.dataset.action;switch(a){
  case"menu":renderMenu();break;case"new":newGame();break;case"continue":game=Game.restore(store.session);if(game){if(game.won){game.next();saveGame();}busy=false;renderGame();if(game.lost)finishLose();}break;
  case"leave":leaveGame();break;case"hint":onHint();break;case"multiplayer":renderMultiplayer();break;case"passplay":renderPassSetup();break;case"mpcat":startPassPlay(b.textContent);break;
- case"network":renderNetwork();break;case"open-network":location.href="./network.html";break;case"bluetooth":dialog("Bluetooth unavailable","iOS Safari does not expose the Bluetooth Classic socket connection used by the Android app. Use Pass and Play on this device.",[{label:"OK",run:()=>{}}]);break;
+ case"network":renderNetwork();break;case"open-network":location.href="./network.html";break;case"bluetooth":dialog("Bluetooth unavailable in the PWA","The Android APK uses Bluetooth Classic (RFCOMM), which browser PWAs cannot access. This does not change Bluetooth in the Android APK. Use Pass and Play on this device instead.",[{label:"Use Pass and Play",run:renderPassSetup},{label:"OK",run:()=>{}}]);break;
  case"stats":renderStats();break;case"achievements":renderAchievements();break;case"guide":renderGuide();break;case"settings":renderSettings();break;case"save-name":{const n=$("#player-name").value.trim();if(n){store.set("name",n.slice(0,16));toast("Saved");}break;}
  case"reset":resetAll();break;
  }return;}
@@ -159,6 +164,10 @@ screen.addEventListener("click",e=>{
 });
 screen.addEventListener("change",e=>{if(e.target.id==="sound"||e.target.id==="vib")store.set(e.target.id,e.target.checked);});
 $("#install-help").addEventListener("click",installHelp);
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;toast("Hangman installed");});
 const daily=store.dailyCheck();if(daily)setTimeout(()=>dialog("Daily reward",`🔥 ${daily.streak}-day streak!\n+${daily.coins} coins`),300);
-renderMenu();
+const launchParams=new URLSearchParams(location.search);
+if(launchParams.get("fallback")==="passplay"){history.replaceState(null,"",location.pathname);renderPassSetup();toast("Network play unavailable. Pass and Play works offline.");}
+else renderMenu();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
