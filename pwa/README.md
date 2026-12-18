@@ -31,3 +31,12 @@ Serve the repository over HTTP(S), for example:
 ## Checks
 
 Run `npm test` from `pwa/`.
+
+## Install Hangman
+
+Users should install from the hosted Hangman website, not from the ZIP files attached to GitHub Releases.
+
+- **Android:** Open the website in Chrome and tap the visible **Install** button. Confirm the browser's install prompt.
+- **iPhone/iPad:** Open the website in Safari, tap **Install**, then follow the short Add to Home Screen steps. iOS requires the user to confirm this action in Safari's Share menu.
+
+The Android and iPhone release ZIPs are optional source-distribution packages. They are not directly installable app files.
